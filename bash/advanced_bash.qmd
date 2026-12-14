@@ -30,6 +30,18 @@ The backslash must be the final character on the line: trailing spaces after
 it can prevent the continuation from working as intended. Do not put a comment
 after a continuation backslash, because the comment consumes the next line.
 
+
+```{bash}
+myarray=("GSE001.fastq.gz" "GSE002.fastq.gz" "GSE003.fastq.gz")
+
+# for i in ${myarray[@]}; do echo $i; done
+for i in ${myarray[@]}; do touch $i; done
+```
+```{bash}
+ls
+```
+
+
 ```{bash}
 find fastq \
     -type f \
@@ -102,6 +114,16 @@ printf 'First sample: %s\n' "${samples[0]}"
 printf 'Samples: %s\n' "${samples[@]}"
 ```
 
+This will only print "sample 01"
+```{bash}
+printf "${samples[@]}"
+```
+
+This will print out all the items in the array.
+```{bash}
+echo "${samples[@]}"
+```
+
 Bash array indices start at zero. `${#samples[@]}` gives the number of array
 items; `${samples[0]}` accesses the first. Avoid writing `${samples}` when you
 mean the whole array: use `"${samples[@]}"` to preserve item boundaries.
@@ -114,7 +136,11 @@ count files, capture a date, or save the output of a short query. Quote the
 result when using it so spaces in the value remain intact.
 
 ```{bash}
-sample_count=$(wc -l < bash/samples.tsv)
+wc -l < samples.tsv
+```
+
+```{bash}
+sample_count=$(wc -l < samples.tsv)
 today=$(date +%F)
 
 printf 'Lines in sample table: %s\n' "$sample_count"
@@ -126,7 +152,7 @@ command substitution in parentheses assigns those words to an indexed array.
 For example, this reads the sample IDs from the first column of the TSV:
 
 ```{bash}
-sample_ids=( $(awk -F '\t' 'NR > 1 { print $1 }' bash/samples.tsv) )
+sample_ids=( $(awk -F '\t' 'NR > 1 { print $1 }' samples.tsv) )
 
 printf 'Found %s samples\n' "${#sample_ids[@]}"
 printf 'Sample: %s\n' "${sample_ids[@]}"
@@ -139,7 +165,7 @@ line-oriented output that may contain spaces, use `mapfile` to preserve each
 line as one array item:
 
 ```{bash}
-mapfile -t sample_ids < <(awk -F '\t' 'NR > 1 { print $1 }' bash/samples.tsv)
+mapfile -t sample_ids < <(awk -F '\t' 'NR > 1 { print $1 }' samples.tsv)
 ```
 
 Command substitution removes trailing newline characters from the output.
@@ -182,6 +208,11 @@ sample_name="${sample_name%%_*}"
 
 printf 'Uncompressed name: %s\n' "$uncompressed_name"
 printf 'Sample name:       %s\n' "$sample_name"
+```
+
+```{bash}
+file="reads/sample_R1.fastq.gz"
+basename $file
 ```
 
 Bash also supports pattern substitution with `${variable/pattern/replacement}`.
@@ -268,6 +299,12 @@ else
     done
 fi
 ```
+This counts the number of items in array:
+```{bash}
+files=(fastq/*.fastq.gz)
+echo ${#files[@]}
+```
+
 
 ## Conditional tests with `if`
 
@@ -278,7 +315,7 @@ processing them. Quote variable expansions even inside `[[ ... ]]` as a clear
 habit, especially when reusing the value in commands.
 
 ```{bash}
-if [[ -f "bash/samples.tsv" ]]; then
+if [[ -f "samples.tsv" ]]; then
     printf 'The sample table is a regular file\n'
 fi
 
@@ -343,7 +380,7 @@ For portable shell, use separate tests joined with shell-level `&&` or `||`, or
 use explicit `if`/`elif` branches.
 
 ```{bash}
-input="bash/samples.tsv"
+input="samples.tsv"
 
 if [[ -f "$input" && -r "$input" && -s "$input" ]]; then
     printf 'Input exists, is readable, and is nonempty: %s\n' "$input"
@@ -413,8 +450,13 @@ by tests. Quote filename patterns so that `find`, rather than the shell,
 receives and matches the pattern.
 
 ```{bash}
+find . -type f -name '*.tsv'
 find bash -type f -name '*.tsv'
+```
+
+```{bash}
 find fastq -type f -name '*R1*.fastq.gz'
+find fastq -type f -name '*.fastq.gz'
 ```
 
 By default, `find` searches below the starting directory recursively. Add
@@ -423,7 +465,7 @@ matches: `-exec ... {} +` safely passes groups of matched paths to a command,
 without splitting file names at spaces.
 
 ```{bash}
-find bash -maxdepth 1 -type f -name '*.tsv' -exec wc -l {} +
+find . -maxdepth 1 -type f -name '*.tsv' -exec wc -l {} +
 ```
 
 For unusual file names, use NUL-delimited output (`-print0`) when connecting

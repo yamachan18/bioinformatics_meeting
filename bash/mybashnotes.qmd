@@ -1,0 +1,39 @@
+---
+title: "My bash notes"
+format: html
+editor: visual
+---
+
+Awk
+
+```{bash}
+cat example_data.csv
+```
+F is the field separator.
+Print first column:
+```{bash}
+awk -F"," '{print $1}' example_data.csv
+```
+Print second column:
+```{bash}
+awk -F"," '{print $2}' example_data.csv
+```
+
+Sums up the "AMount" column
+```{bash}
+awk -F"," '{sum += $3} END {print sum}' example_data.csv
+```
+
+Sed: sort of like gsub; find replace insert and delete text in files without opening an editor.
+
+```{bash}
+sed 's/World/Bash/' example_text.txt
+```
+```{bash}
+cat example_text.txt
+```
+
+
+
+
+

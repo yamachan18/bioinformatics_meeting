@@ -1,0 +1,34 @@
+    1  samples=("sample 01" "sample-02" "sample-03")
+    2  $samples
+    3  printf $samples
+    4  printf ${samples[@]}
+    5  printf "${samples[@]}"
+    6  echo "${samples[@]}"
+    7  ls
+    8  $PATH
+    9  echo "$PATH"
+   10  printf '%s\n' "$PATH"
+   11  cat~/.bashrc
+   12  cat ~/.bashrc
+   13  files=(fastq/*fastq.gz)
+   14  echo $files
+   15  #files
+   16  #files[@]
+   17  echo ${#files[@]}
+   18  ls
+   19  ls output
+   20  ls input
+   21  htop
+   22  top
+   23  scrontab
+   24  crontab
+   25  touch example_text.txt
+   26  nano example_text.txt 
+   27  vim example_text.txt 
+   28  vi example_text.txt 
+   29  touch example_data.csv
+   30  top
+   31  du
+   32  df
+   33  "vi example_text.txt " > hmm.txt
+   34  history > hist.txt
