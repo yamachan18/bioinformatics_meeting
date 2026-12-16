@@ -1,0 +1,4 @@
+sample_id	condition	status
+final-name_A	control	passed
+final-name_B	treated	passed
+final-name_C	control	needs_review
